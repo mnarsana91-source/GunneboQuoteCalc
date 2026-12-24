@@ -2,9 +2,12 @@ package com.example.discountcalc
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
@@ -61,6 +64,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -421,85 +425,80 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-// Corporate Gunnebo & Steelage Blue/White Brand Palette
-private val GunneboDeepBlue = Color(0xFF003357)
-private val GunneboBlue = Color(0xFF004C7C)
-private val GunneboMidBlue = Color(0xFF0072B5)
-private val GunneboSky = Color(0xFF0090D4)
-private val GunneboIce = Color(0xFFE6F2FA)
-private val GunneboMist = Color(0xFFF3F8FD)
+// Official Gunnebo & Steelage Brand Palette (White-first, restrained blue accents)
+private val GunneboDeepBlue = Color(0xFF05528A) // Official Steelage dark blue
+private val GunneboBlue = Color(0xFF007AB8)     // Restrained corporate blue
+private val GunneboMidBlue = Color(0xFF0089C4)  // Mid corporate blue
+private val GunneboSky = Color(0xFF0090D4)      // Exact official Gunnebo "G." logo blue
+private val GunneboIce = Color(0xFFF0F7FC)      // Whisper-soft blue tint
+private val GunneboMist = Color(0xFFFAFBFD)     // Clean airy off-white canvas
 
 @Composable
 fun AppTheme(content: @Composable () -> Unit) {
     val scheme = if (isSystemInDarkTheme()) darkColorScheme(
         primary = Color(0xFF38BDF8),
         onPrimary = Color(0xFF042238),
-        primaryContainer = Color(0xFF0A3A5E),
+        primaryContainer = Color(0xFF10334F),
         onPrimaryContainer = Color(0xFFE1F2FE),
         secondary = Color(0xFF0090D4),
         onSecondary = Color.White,
-        secondaryContainer = Color(0xFF103452),
+        secondaryContainer = Color(0xFF16324A),
         onSecondaryContainer = Color(0xFFE1F0FC),
-        background = Color(0xFF071929),
-        onBackground = Color(0xFFEAF3FA),
-        surface = Color(0xFF071929),
-        onSurface = Color(0xFFEAF3FA),
-        surfaceVariant = Color(0xFF102A42),
-        onSurfaceVariant = Color(0xFF93B2CC),
-        surfaceContainerHighest = Color(0xFF0D253B),
-        outline = Color(0xFF284B6B)
+        background = Color(0xFF0F172A),
+        onBackground = Color(0xFFF1F5F9),
+        surface = Color(0xFF0F172A),
+        onSurface = Color(0xFFF1F5F9),
+        surfaceVariant = Color(0xFF1E293B),
+        onSurfaceVariant = Color(0xFF94A3B8),
+        surfaceContainerHighest = Color(0xFF162133),
+        outline = Color(0xFF334155)
     ) else lightColorScheme(
-        primary = GunneboBlue,
+        primary = GunneboDeepBlue,
         onPrimary = Color.White,
         primaryContainer = GunneboIce,
         onPrimaryContainer = GunneboDeepBlue,
         secondary = GunneboSky,
         onSecondary = Color.White,
-        secondaryContainer = GunneboIce,
+        secondaryContainer = Color(0xFFEBF5FC),
         onSecondaryContainer = GunneboDeepBlue,
-        background = GunneboMist,
-        onBackground = Color(0xFF0A2239),
-        surface = GunneboMist,
-        onSurface = Color(0xFF0A2239),
-        surfaceVariant = Color(0xFFE1EDF7),
-        onSurfaceVariant = Color(0xFF45627D),
+        background = Color.White,
+        onBackground = Color(0xFF0F172A),
+        surface = Color.White,
+        onSurface = Color(0xFF0F172A),
+        surfaceVariant = Color(0xFFF1F5F9),
+        onSurfaceVariant = Color(0xFF475569),
         surfaceContainerHighest = Color.White,
-        outline = Color(0xFFB5CCE0)
+        outline = Color(0xFFCBD5E1)
     )
     MaterialTheme(colorScheme = scheme, content = content)
 }
 
 @Composable
 fun BrandHeaderBadge(modifier: Modifier = Modifier) {
-    val pulse = rememberInfiniteTransition(label = "brand_pulse")
-    val glowAlpha by pulse.animateFloat(
-        initialValue = 0.88f,
-        targetValue = 1.0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(2200, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "logo_alpha"
-    )
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Image(
-            painterResource(R.drawable.ic_logo),
-            contentDescription = "Gunnebo G Logo",
+            painterResource(R.drawable.gunnebo_g_logo),
+            contentDescription = "Gunnebo Official G Logo",
+            contentScale = ContentScale.Fit,
             modifier = Modifier
-                .size(34.dp)
-                .graphicsLayer { alpha = glowAlpha }
+                .size(40.dp)
                 .clip(RoundedCornerShape(8.dp))
         )
+        Box(
+            Modifier
+                .width(1.dp)
+                .height(32.dp)
+                .background(Color(0xFFCBD5E1))
+        )
         Image(
-            painterResource(R.drawable.ic_steelage),
-            contentDescription = "Steelage Emblem",
-            modifier = Modifier
-                .size(30.dp)
-                .graphicsLayer { alpha = glowAlpha }
+            painterResource(R.drawable.steelage_chubb_logo),
+            contentDescription = "Steelage & Chubbsafes Official Logo",
+            contentScale = ContentScale.Fit,
+            modifier = Modifier.height(36.dp)
         )
     }
 }
@@ -545,51 +544,45 @@ fun Root() {
             ModalDrawerSheet(
                 drawerContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest
             ) {
-                // Corporate Blue Gradient Drawer Header with Gunnebo "G" & Steelage Logos
+                // Clean White Drawer Header with Official Gunnebo "G." & Steelage/Chubbsafes Logos
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .background(Color.White)
+                        .padding(horizontal = 20.dp, vertical = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    BrandHeaderBadge()
+                    Column {
+                        Text(
+                            "Gunnebo QuoteCalc",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color(0xFF0F172A)
+                        )
+                        Text(
+                            "$SIGNATORY_NAME • $SIGNATORY_ROLE",
+                            fontSize = 11.sp,
+                            color = Color(0xFF475569)
+                        )
+                    }
+                }
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .background(
-                            Brush.linearGradient(
-                                listOf(GunneboDeepBlue, GunneboBlue, GunneboMidBlue)
-                            )
-                        )
-                        .padding(horizontal = 20.dp, vertical = 22.dp)
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        BrandHeaderBadge()
-                        Column {
-                            Text(
-                                "Gunnebo QuoteCalc",
-                                fontSize = 19.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = Color.White
-                            )
-                            Text(
-                                "Gunnebo India • Steelage (Since 1932)",
-                                fontSize = 11.sp,
-                                color = Color(0xFFD6ECFA),
-                                fontWeight = FontWeight.Medium
-                            )
-                            Spacer(Modifier.height(2.dp))
-                            Text(
-                                "$SIGNATORY_NAME • $SIGNATORY_ROLE",
-                                fontSize = 11.sp,
-                                color = Color(0xFF9AD5F5)
-                            )
-                        }
-                    }
-                }
+                        .height(2.dp)
+                        .background(GunneboSky)
+                )
                 Spacer(Modifier.height(10.dp))
                 menuItems.forEachIndexed { index, (title, subtitle, iconChar) ->
                     val isSelected = selectedScreen == index
                     val iconBg by animateColorAsState(
-                        targetValue = if (isSelected) GunneboBlue else MaterialTheme.colorScheme.surfaceVariant,
+                        targetValue = if (isSelected) GunneboDeepBlue else MaterialTheme.colorScheme.surfaceVariant,
                         animationSpec = tween(250),
                         label = "nav_icon_bg"
                     )
                     val iconFg by animateColorAsState(
-                        targetValue = if (isSelected) Color.White else MaterialTheme.colorScheme.primary,
+                        targetValue = if (isSelected) Color.White else GunneboDeepBlue,
                         animationSpec = tween(250),
                         label = "nav_icon_fg"
                     )
@@ -650,85 +643,78 @@ fun Root() {
         Column(
             Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
+                .background(if (isSystemInDarkTheme()) MaterialTheme.colorScheme.background else GunneboMist)
         ) {
-            // Corporate Blue Top App Bar
-            Box(
+            // Clean White Top App Bar with Official Logos & Subtle Blue Accent Line
+            val barBg = if (isSystemInDarkTheme()) MaterialTheme.colorScheme.surfaceContainerHighest else Color.White
+            val barText = if (isSystemInDarkTheme()) MaterialTheme.colorScheme.onSurface else Color(0xFF0F172A)
+            Row(
                 Modifier
                     .fillMaxWidth()
-                    .background(
-                        Brush.horizontalGradient(
-                            listOf(GunneboDeepBlue, GunneboBlue, GunneboMidBlue)
-                        )
-                    )
+                    .background(barBg)
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 11.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    FilledTonalIconButton(
-                        onClick = { scope.launch { drawerState.open() } },
-                        shape = RoundedCornerShape(10.dp),
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = Color.White.copy(alpha = 0.16f),
-                            contentColor = Color.White
-                        )
-                    ) {
-                        Text("☰", fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                    }
-                    Spacer(Modifier.width(10.dp))
-                    Image(
-                        painterResource(R.drawable.ic_logo),
-                        contentDescription = "Gunnebo G Logo",
-                        modifier = Modifier
-                            .size(34.dp)
-                            .clip(RoundedCornerShape(8.dp))
+                FilledTonalIconButton(
+                    onClick = { scope.launch { drawerState.open() } },
+                    shape = RoundedCornerShape(10.dp),
+                    colors = IconButtonDefaults.filledTonalIconButtonColors(
+                        containerColor = if (isSystemInDarkTheme()) Color(0xFF1E293B) else Color(0xFFF1F5F9),
+                        contentColor = barText
                     )
-                    Spacer(Modifier.width(10.dp))
-                    Column(Modifier.weight(1f)) {
-                        AnimatedContent(
-                            targetState = menuItems[selectedScreen].first,
-                            transitionSpec = {
-                                (fadeIn(tween(220)) + slideInVertically(tween(220)) { it / 2 }) togetherWith
-                                    (fadeOut(tween(150)) + slideOutVertically(tween(150)) { -it / 2 })
-                            },
-                            label = "top_bar_title"
-                        ) { title ->
-                            Text(
-                                title,
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = Color.White,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
+                ) {
+                    Text("☰", fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                }
+                Spacer(Modifier.width(10.dp))
+                Image(
+                    painterResource(R.drawable.gunnebo_g_logo),
+                    contentDescription = "Gunnebo Official G Logo",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                )
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    AnimatedContent(
+                        targetState = menuItems[selectedScreen].first,
+                        transitionSpec = {
+                            (fadeIn(tween(220)) + slideInVertically(tween(220)) { it / 2 }) togetherWith
+                                (fadeOut(tween(150)) + slideOutVertically(tween(150)) { -it / 2 })
+                        },
+                        label = "top_bar_title"
+                    ) { title ->
                         Text(
-                            "Gunnebo India • Steelage",
-                            fontSize = 10.sp,
-                            color = Color(0xFFBBE3FA),
-                            fontWeight = FontWeight.Medium
+                            title,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = barText,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
+                    Text(
+                        "Gunnebo India • Steelage",
+                        fontSize = 10.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+                if (!isSystemInDarkTheme()) {
                     Image(
-                        painterResource(R.drawable.ic_steelage),
-                        contentDescription = "Steelage Badge",
-                        modifier = Modifier.size(28.dp)
+                        painterResource(R.drawable.steelage_chubb_logo),
+                        contentDescription = "Steelage & Chubbsafes",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.height(26.dp)
                     )
                 }
             }
-            // Thin Sky-Blue Accent Line below App Bar
+            // Minimal hairline accent below clean white app bar
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .height(3.dp)
-                    .background(
-                        Brush.horizontalGradient(
-                            listOf(GunneboSky, Color(0xFF56CCF2), GunneboSky)
-                        )
-                    )
+                    .height(2.dp)
+                    .background(GunneboSky.copy(alpha = 0.75f))
             )
 
             // Smooth Animated Screen Transitions
@@ -1068,22 +1054,32 @@ fun DiscountScreen(
             Card(
                 Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.Transparent)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest),
+                border = BorderStroke(1.2.dp, GunneboSky.copy(alpha = 0.65f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
-                Box(
+                Row(
                     Modifier
                         .fillMaxWidth()
-                        .background(
-                            Brush.linearGradient(listOf(GunneboDeepBlue, GunneboBlue, GunneboMidBlue))
-                        )
-                        .padding(16.dp)
+                        .height(IntrinsicSize.Min)
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Box(
+                        Modifier
+                            .width(5.dp)
+                            .fillMaxHeight()
+                            .background(GunneboSky)
+                    )
+                    Column(
+                        Modifier
+                            .weight(1f)
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
                         Text(
                             if (gstPercent.isNotEmpty() && gstRate > 0) "Final Payable (Incl. ${f2(gstRate)}% GST)"
                             else if (useMrpPrice && selectedProduct != null) "Final Payable (MRP Inclusive)"
                             else "Final Payable",
-                            color = Color(0xFFCDE9FB),
+                            color = sub,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium
                         )
@@ -1091,19 +1087,19 @@ fun DiscountScreen(
                             formatInr(animatedTotal.toDouble()),
                             fontSize = 36.sp,
                             fontWeight = FontWeight.ExtraBold,
-                            color = Color.White
+                            color = MaterialTheme.colorScheme.primary
                         )
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(
                                 "Saved: ${texts['D']} (${texts['P']}%)",
-                                color = Color(0xFF7DD3FC),
+                                color = GunneboSky,
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = 14.sp
                             )
                             if (gstPercent.isNotEmpty() && gstRate > 0) {
                                 Text(
                                     "GST: +${f2(gstAmt)}",
-                                    color = Color.White,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     fontWeight = FontWeight.SemiBold,
                                     fontSize = 14.sp
                                 )
@@ -1339,110 +1335,88 @@ fun QuotationScreen(
             }
         }
 
-        // Corporate Blue & White Letterhead Preview Card with Gunnebo "G" & Steelage Logos
+        // Clean White Letterhead Preview Card with Official Gunnebo "G." & Steelage/Chubbsafes Logos
         Card(
             Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            border = BorderStroke(1.dp, Color(0xFFD6E4F0)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
         ) {
             Column(Modifier.fillMaxWidth()) {
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .background(
-                            Brush.linearGradient(
-                                listOf(GunneboDeepBlue, GunneboBlue, GunneboMidBlue)
-                            )
-                        )
-                        .padding(14.dp)
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Image(
-                                    painterResource(R.drawable.ic_logo),
-                                    contentDescription = "Gunnebo G Logo",
-                                    modifier = Modifier
-                                        .size(42.dp)
-                                        .clip(RoundedCornerShape(10.dp))
-                                )
-                                Column {
-                                    Text(
-                                        COMPANY_NAME.uppercase(Locale.US),
-                                        color = Color.White,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        fontSize = 13.sp,
-                                        lineHeight = 16.sp
-                                    )
-                                    Text(
-                                        COMPANY_TAGLINE,
-                                        color = Color(0xFFBBE3FA),
-                                        fontSize = 10.sp,
-                                        fontWeight = FontWeight.Medium
-                                    )
-                                }
-                            }
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Image(
-                                    painterResource(R.drawable.ic_steelage),
-                                    contentDescription = "Steelage Emblem",
-                                    modifier = Modifier.size(32.dp)
-                                )
-                                Text(
-                                    "STEELAGE",
-                                    color = Color.White,
-                                    fontSize = 8.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    letterSpacing = 0.8.sp
-                                )
-                            }
-                        }
-                        Text(
-                            COMPANY_ADDRESS,
-                            color = Color.White.copy(alpha = 0.88f),
-                            fontSize = 10.sp,
-                            lineHeight = 13.sp
-                        )
-                    }
-                }
                 Box(
                     Modifier
                         .fillMaxWidth()
                         .height(3.dp)
                         .background(GunneboSky)
                 )
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Image(
+                            painterResource(R.drawable.gunnebo_g_logo),
+                            contentDescription = "Gunnebo Official G Logo",
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier
+                                .size(46.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                        )
+                        Image(
+                            painterResource(R.drawable.steelage_chubb_logo),
+                            contentDescription = "Steelage & Chubbsafes Official Logo",
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.height(44.dp)
+                        )
+                    }
+                    HorizontalDivider(color = Color(0xFFE2E8F0))
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            COMPANY_NAME.uppercase(Locale.US),
+                            color = GunneboDeepBlue,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 13.sp,
+                            lineHeight = 16.sp
+                        )
+                        Text(
+                            COMPANY_ADDRESS,
+                            color = Color(0xFF475569),
+                            fontSize = 10.sp,
+                            lineHeight = 13.sp
+                        )
+                    }
+                }
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                        .background(Color(0xFFF4F9FD))
                         .padding(horizontal = 14.dp, vertical = 7.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "OFFICIAL A4 BLUE & WHITE PDF",
+                        "OFFICIAL A4 WHITE & BLUE PDF",
                         fontSize = 10.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = GunneboBlue
+                        fontWeight = FontWeight.Bold,
+                        color = GunneboDeepBlue
                     )
                     Surface(
-                        color = GunneboIce,
-                        shape = RoundedCornerShape(20.dp)
+                        color = Color.White,
+                        shape = RoundedCornerShape(20.dp),
+                        border = BorderStroke(1.dp, GunneboSky.copy(alpha = 0.5f))
                     ) {
                         Text(
                             "✓ Genuine Quote",
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
-                            color = GunneboDeepBlue,
+                            color = GunneboSky,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                         )
                     }
@@ -1807,7 +1781,7 @@ fun QuotationScreen(
                     }
                 }
 
-                // Corporate Blue & White Quotation Summary Card (Only Net Basic, Total GST, and Final Amount)
+                // Clean White Quotation Summary Card (Only Net Basic, Total GST, and Final Amount)
                 val animatedQuoteGrand by animateFloatAsState(
                     targetValue = grandTotalInclGst.toFloat(),
                     animationSpec = tween(360, easing = FastOutSlowInEasing),
@@ -1817,7 +1791,7 @@ fun QuotationScreen(
                     Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest),
-                    border = BorderStroke(1.5.dp, GunneboBlue)
+                    border = BorderStroke(1.2.dp, GunneboSky.copy(alpha = 0.65f))
                 ) {
                     Column(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -1831,28 +1805,27 @@ fun QuotationScreen(
                                 Text("+ ${formatInr(totalGstAmt)}", fontSize = 13.sp)
                             }
                         }
+                        HorizontalDivider(color = GunneboSky.copy(alpha = 0.35f))
                         Box(
                             Modifier
                                 .fillMaxWidth()
-                                .background(
-                                    Brush.horizontalGradient(listOf(GunneboDeepBlue, GunneboBlue))
-                                )
+                                .background(if (isSystemInDarkTheme()) Color(0xFF16324A) else Color(0xFFF2F8FD))
                                 .padding(horizontal = 14.dp, vertical = 10.dp)
                         ) {
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                    Text("Final Amount (Incl. GST):", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, color = Color.White)
+                                    Text("Final Amount (Incl. GST):", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
                                     Text(
                                         formatInr(animatedQuoteGrand.toDouble()),
                                         fontWeight = FontWeight.ExtraBold,
                                         fontSize = 19.sp,
-                                        color = Color.White
+                                        color = MaterialTheme.colorScheme.primary
                                     )
                                 }
                                 Text(
                                     amountToIndianWords(grandTotalInclGst),
                                     fontSize = 10.sp,
-                                    color = Color(0xFFBBE3FA),
+                                    color = sub,
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -2269,143 +2242,26 @@ private fun wrapPdfText(text: String, paint: Paint, maxWidth: Float): List<Strin
     return lines
 }
 
-/**
- * Draws the crisp geometric Gunnebo "G" circular corporate emblem on PDF Canvas.
- */
-private fun drawGunneboGLogo(
+private fun drawBitmapFit(
     canvas: android.graphics.Canvas,
-    cx: Float,
-    cy: Float,
-    radius: Float,
-    onDarkBg: Boolean = true,
-    alpha: Int = 255
+    bmp: Bitmap,
+    dst: RectF,
+    alpha: Int = 255,
+    alignRight: Boolean = false
 ) {
-    // Outer badge circle
-    val badgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.FILL
-        color = if (onDarkBg) android.graphics.Color.argb(alpha, 0, 51, 87) else android.graphics.Color.argb(alpha, 0, 76, 124)
+    val bmpW = bmp.width.toFloat()
+    val bmpH = bmp.height.toFloat()
+    if (bmpW <= 0f || bmpH <= 0f) return
+    val scale = minOf(dst.width() / bmpW, dst.height() / bmpH)
+    val drawW = bmpW * scale
+    val drawH = bmpH * scale
+    val left = if (alignRight) dst.right - drawW else dst.left + (dst.width() - drawW) / 2f
+    val top = dst.top + (dst.height() - drawH) / 2f
+    val outRect = RectF(left, top, left + drawW, top + drawH)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
+        this.alpha = alpha.coerceIn(0, 255)
     }
-    canvas.drawCircle(cx, cy, radius, badgePaint)
-
-    // Subtle lower-right lighter blue sheen wedge
-    val ringRect = RectF(cx - radius, cy - radius, cx + radius, cy + radius)
-    val sheenPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.FILL
-        color = android.graphics.Color.argb((alpha * 0.45f).toInt().coerceIn(0, 255), 0, 144, 212)
-    }
-    canvas.drawArc(ringRect, -18f, 150f, true, sheenPaint)
-
-    // Outer cyan security border ring
-    val outerStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = radius * 0.11f
-        color = if (onDarkBg) android.graphics.Color.argb(alpha, 56, 189, 248) else android.graphics.Color.argb(alpha, 0, 144, 212)
-    }
-    canvas.drawCircle(cx, cy, radius * 0.88f, outerStroke)
-
-    // Bold geometric "G" arc + crossbar
-    val gRadius = radius * 0.48f
-    val gRect = RectF(cx - gRadius, cy - gRadius, cx + gRadius, cy + gRadius)
-    val gPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = radius * 0.24f
-        strokeCap = Paint.Cap.ROUND
-        color = android.graphics.Color.argb(alpha, 255, 255, 255)
-    }
-    // Sweep counter-clockwise around the circle from -45 deg (upper right) to +1 deg (right middle)
-    canvas.drawArc(gRect, -45f, -313f, false, gPaint)
-    // Crossbar of "G"
-    canvas.drawLine(cx + gRadius * 0.04f, cy + gRadius * 0.02f, cx + gRadius * 0.98f, cy + gRadius * 0.02f, gPaint)
-
-    // Iconic Gunnebo sky-blue accent dot at the upper-right opening
-    val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.FILL
-        color = android.graphics.Color.argb(alpha, 56, 189, 248)
-    }
-    canvas.drawCircle(cx + gRadius * 0.92f, cy - gRadius * 0.78f, radius * 0.12f, dotPaint)
-}
-
-/**
- * Draws the crisp Steelage security shield emblem with stylized "S" mark on PDF Canvas.
- */
-private fun drawSteelageShieldLogo(
-    canvas: android.graphics.Canvas,
-    cx: Float,
-    cy: Float,
-    size: Float,
-    alpha: Int = 255
-) {
-    val w = size
-    val h = size * 1.1f
-    val left = cx - w / 2f
-    val right = cx + w / 2f
-    val top = cy - h / 2f
-    val bottom = cy + h / 2f
-
-    fun makeShield(inset: Float): Path {
-        val l = left + inset
-        val r = right - inset
-        val t = top + inset
-        val b = bottom - inset
-        val midY = t + (b - t) * 0.48f
-        return Path().apply {
-            moveTo(cx, t)
-            lineTo(r, t + (b - t) * 0.16f)
-            lineTo(r, midY)
-            cubicTo(r, t + (b - t) * 0.76f, cx + (r - cx) * 0.52f, t + (b - t) * 0.91f, cx, b)
-            cubicTo(cx - (cx - l) * 0.52f, t + (b - t) * 0.91f, l, t + (b - t) * 0.76f, l, midY)
-            lineTo(l, t + (b - t) * 0.16f)
-            close()
-        }
-    }
-
-    val outerFill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.FILL
-        color = android.graphics.Color.argb(alpha, 0, 76, 124)
-    }
-    canvas.drawPath(makeShield(0f), outerFill)
-
-    // Right-half bright Gunnebo blue facet
-    val rightHalf = Path().apply {
-        val inset = size * 0.08f
-        val r = right - inset
-        val t = top + inset
-        val b = bottom - inset
-        val midY = t + (b - t) * 0.48f
-        moveTo(cx, t)
-        lineTo(r, t + (b - t) * 0.16f)
-        lineTo(r, midY)
-        cubicTo(r, t + (b - t) * 0.76f, cx + (r - cx) * 0.52f, t + (b - t) * 0.91f, cx, b)
-        close()
-    }
-    val facetPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.FILL
-        color = android.graphics.Color.argb(alpha, 0, 144, 212)
-    }
-    canvas.drawPath(rightHalf, facetPaint)
-
-    val rimStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = size * 0.055f
-        color = android.graphics.Color.argb(alpha, 255, 255, 255)
-    }
-    canvas.drawPath(makeShield(size * 0.085f), rimStroke)
-
-    // Stylized bold "S"
-    val sPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = size * 0.115f
-        strokeCap = Paint.Cap.ROUND
-        strokeJoin = Paint.Join.ROUND
-        color = android.graphics.Color.argb(alpha, 255, 255, 255)
-    }
-    val sPath = Path().apply {
-        moveTo(cx + size * 0.17f, cy - size * 0.18f)
-        cubicTo(cx + size * 0.12f, cy - size * 0.27f, cx - size * 0.18f, cy - size * 0.26f, cx - size * 0.17f, cy - size * 0.10f)
-        cubicTo(cx - size * 0.16f, cy + size * 0.02f, cx + size * 0.18f, cy + size * 0.00f, cx + size * 0.18f, cy + size * 0.15f)
-        cubicTo(cx + size * 0.18f, cy + size * 0.28f, cx - size * 0.13f, cy + size * 0.28f, cx - size * 0.19f, cy + size * 0.18f)
-    }
-    canvas.drawPath(sPath, sPaint)
+    canvas.drawBitmap(bmp, Rect(0, 0, bmp.width, bmp.height), outRect, paint)
 }
 
 fun generateAndShareQuotationPdf(
@@ -2413,7 +2269,12 @@ fun generateAndShareQuotationPdf(
     q: SavedQuotation,
     previewOnly: Boolean = false
 ) {
+    var gunneboBmp: Bitmap? = null
+    var steelageBmp: Bitmap? = null
     try {
+        gunneboBmp = BitmapFactory.decodeResource(context.resources, R.drawable.gunnebo_g_logo)
+        steelageBmp = BitmapFactory.decodeResource(context.resources, R.drawable.steelage_chubb_logo)
+
         val pdf = PdfDocument()
         // A4 size at 72 DPI: 595 x 842 pts
         val pageWidth = 595
@@ -2424,85 +2285,77 @@ fun generateAndShareQuotationPdf(
         val contentRight = pageWf - margin
         val contentWidth = contentRight - margin
 
-        // Corporate Gunnebo Blue & White Palette
-        val cDeepBlue = android.graphics.Color.rgb(0, 51, 87)      // #003357
-        val cBlue = android.graphics.Color.rgb(0, 76, 124)         // #004C7C
-        val cMidBlue = android.graphics.Color.rgb(0, 114, 181)     // #0072B5
-        val cSky = android.graphics.Color.rgb(0, 144, 212)         // #0090D4
-        val cIce = android.graphics.Color.rgb(230, 242, 250)       // #E6F2FA
-        val cIceSoft = android.graphics.Color.rgb(242, 248, 253)   // #F2F8FD
-        val cWash = android.graphics.Color.rgb(248, 251, 255)      // #F8FBFF
-        val cBorder = android.graphics.Color.rgb(184, 211, 232)    // #B8D3E8
-        val cBorderStrong = android.graphics.Color.rgb(0, 76, 124)
-        val cTextDark = android.graphics.Color.rgb(10, 34, 57)
-        val cTextMuted = android.graphics.Color.rgb(69, 98, 125)
+        // Official Gunnebo & Steelage Palette — White-first with crisp light blue accents
+        val cDeepBlue = android.graphics.Color.rgb(5, 82, 138)     // Official Steelage #05528A
+        val cSky = android.graphics.Color.rgb(0, 144, 212)         // Official Gunnebo #0090D4
+        val cTint = android.graphics.Color.rgb(242, 248, 252)      // Very soft #F2F8FC
+        val cTintAlt = android.graphics.Color.rgb(248, 251, 254)   // Whisper #F8FBFE
+        val cBorder = android.graphics.Color.rgb(203, 213, 225)    // Crisp slate #CBD5E1
+        val cBorderBlue = android.graphics.Color.rgb(186, 217, 236)// Light blue #BAD9EC
+        val cGuide = android.graphics.Color.rgb(226, 236, 245)     // Faint table rule
+        val cTextDark = android.graphics.Color.rgb(15, 23, 42)     // #0F172A
+        val cTextMuted = android.graphics.Color.rgb(71, 85, 105)   // #475569
 
         val pWhite = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.WHITE; style = Paint.Style.FILL }
-        val pBlue = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = cBlue; style = Paint.Style.FILL }
         val pSky = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = cSky; style = Paint.Style.FILL }
-        val pIce = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = cIce; style = Paint.Style.FILL }
-        val pIceSoft = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = cIceSoft; style = Paint.Style.FILL }
-        val pWash = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = cWash; style = Paint.Style.FILL }
-        val pBorder = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = cBorder; strokeWidth = 0.9f; style = Paint.Style.STROKE }
-        val pBorderGuide = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.rgb(218, 233, 246); strokeWidth = 0.6f; style = Paint.Style.STROKE }
-        val pFrame = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = cBorderStrong; strokeWidth = 1.2f; style = Paint.Style.STROKE }
-        val pFrameInner = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = cSky; strokeWidth = 0.5f; style = Paint.Style.STROKE }
+        val pDeepBlue = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = cDeepBlue; style = Paint.Style.FILL }
+        val pTint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = cTint; style = Paint.Style.FILL }
+        val pTintAlt = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = cTintAlt; style = Paint.Style.FILL }
+        val pBorder = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = cBorder; strokeWidth = 0.8f; style = Paint.Style.STROKE }
+        val pBorderBlue = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = cBorderBlue; strokeWidth = 0.9f; style = Paint.Style.STROKE }
+        val pBorderGuide = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = cGuide; strokeWidth = 0.6f; style = Paint.Style.STROKE }
+        val pFrameOuter = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = cBorderBlue; strokeWidth = 1.0f; style = Paint.Style.STROKE }
+        val pAccentLine = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = cSky; strokeWidth = 1.2f; style = Paint.Style.STROKE }
 
-        val pCompanyWhite = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = android.graphics.Color.WHITE
-            textSize = 14.5f
+        val pCompanyDark = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = cDeepBlue
+            textSize = 13.5f
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }
-        val pTaglineWhite = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = android.graphics.Color.rgb(187, 227, 250)
-            textSize = 8.2f
+        val pTaglineBlue = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = cSky
+            textSize = 8.0f
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }
-        val pAddrWhite = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = android.graphics.Color.rgb(225, 240, 252)
-            textSize = 7.4f
+        val pAddrMuted = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = cTextMuted
+            textSize = 7.3f
         }
         val pSectionTitle = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = cBlue
-            textSize = 8.5f
+            color = cDeepBlue
+            textSize = 7.6f
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }
         val pTitleBar = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = cDeepBlue
-            textSize = 11.5f
+            textSize = 11.2f
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }
         val pBold = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = cTextDark
-            textSize = 8.6f
+            textSize = 8.5f
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }
         val pBoldRight = Paint(pBold).apply { textAlign = Paint.Align.RIGHT }
-        val pBoldBlue = Paint(pBold).apply { color = cBlue }
+        val pBoldBlue = Paint(pBold).apply { color = cDeepBlue }
         val pRegular = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = cTextDark
-            textSize = 8.3f
+            textSize = 8.2f
         }
         val pRegularRight = Paint(pRegular).apply { textAlign = Paint.Align.RIGHT }
         val pRegularCenter = Paint(pRegular).apply { textAlign = Paint.Align.CENTER }
         val pSmallMuted = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = cTextMuted
-            textSize = 7.4f
+            textSize = 7.3f
         }
         val pSmallMutedRight = Paint(pSmallMuted).apply { textAlign = Paint.Align.RIGHT }
         val pTableHeader = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = android.graphics.Color.WHITE
-            textSize = 8.2f
+            textSize = 7.7f
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }
         val pTableHeaderRight = Paint(pTableHeader).apply { textAlign = Paint.Align.RIGHT }
         val pTableHeaderCenter = Paint(pTableHeader).apply { textAlign = Paint.Align.CENTER }
-        val pGrandWhite = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = android.graphics.Color.WHITE
-            textSize = 9.8f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-        }
-        val pGrandWhiteRight = Paint(pGrandWhite).apply { textAlign = Paint.Align.RIGHT }
 
         // Precompute table columns (Clean: NO Unit Basic & NO Discount %)
         val colSrCenter = margin + 14f
@@ -2513,22 +2366,19 @@ fun generateAndShareQuotationPdf(
         val colGstRight = 472f
         val colFinalRight = contentRight - 8f
 
-        // Measure every row height up front so pagination & Page X of Y are 100% exact
         val rowLayouts = q.lines.map { line ->
             val nameLines = wrapPdfText(line.product.name, pBold, colDescMaxW).take(3)
             val rowH = kotlin.math.max(30f, 16f + nameLines.size * 10.5f)
             Triple(line, nameLines, rowH)
         }
 
-        val firstPageTableStart = 242f
+        val firstPageTableStart = 238f
         val contPageTableStart = 96f
-        val footerTopY = 794f
-        // Reserve full lower section (Summary + Trust bar + Terms + Signatures) on final page
+        val footerTopY = 798f
         val finalPageBottomReserve = 312f
-        val finalPageTableLimit = footerTopY - finalPageBottomReserve // ~482f
-        val contPageTableLimit = footerTopY - 26f // ~768f
+        val finalPageTableLimit = footerTopY - finalPageBottomReserve // ~486f
+        val contPageTableLimit = footerTopY - 26f // ~772f
 
-        // Paginate rows cleanly
         val pages = mutableListOf<List<Triple<QuoteLine, List<String>, Float>>>()
         var cursor = 0
         var isFirst = true
@@ -2549,7 +2399,6 @@ fun generateAndShareQuotationPdf(
             isFirst = false
             if (cursor >= rowLayouts.size) break
         }
-        // If last page's rows overflow into the bottom reserve block, push an empty summary page
         val lastPageStart = if (pages.size == 1) firstPageTableStart else contPageTableStart
         val lastPageRowsH = pages.last().sumOf { it.third.toDouble() }.toFloat()
         if (lastPageStart + lastPageRowsH > finalPageTableLimit) {
@@ -2558,160 +2407,95 @@ fun generateAndShareQuotationPdf(
         val totalPages = pages.size
 
         fun drawFullPageDecor(canvas: android.graphics.Canvas, pageNum: Int, isFirstPage: Boolean) {
-            // 1. Crisp pure white full-page base with soft blue-tinted wash
+            // 1. Clean pure white full-page base
             canvas.drawRect(0f, 0f, pageWf, pageHf, pWhite)
-            val bgGrad = Paint().apply {
+
+            // Subtle airy white-to-ice top edge tint (very light, keeps page predominantly white)
+            val subtleTop = Paint().apply {
                 shader = LinearGradient(
-                    0f, 0f, 0f, pageHf,
-                    intArrayOf(
-                        android.graphics.Color.rgb(235, 245, 253),
-                        android.graphics.Color.rgb(255, 255, 255),
-                        android.graphics.Color.rgb(245, 250, 255),
-                        android.graphics.Color.rgb(228, 241, 252)
-                    ),
-                    floatArrayOf(0f, 0.25f, 0.72f, 1f),
+                    0f, 0f, 0f, 120f,
+                    android.graphics.Color.rgb(245, 250, 254),
+                    android.graphics.Color.WHITE,
                     Shader.TileMode.CLAMP
                 )
             }
-            canvas.drawRect(0f, 0f, pageWf, pageHf, bgGrad)
+            canvas.drawRect(0f, 0f, pageWf, 120f, subtleTop)
 
-            // 2. Decorative diagonal corporate blue geometric accents (subtle, authoritative)
-            val diagTop = Path().apply {
-                moveTo(pageWf - 220f, 0f)
-                lineTo(pageWf, 0f)
-                lineTo(pageWf, 210f)
-                close()
+            // 2. Subtle Centered Official Gunnebo "G." Watermark (very soft ~5% alpha)
+            gunneboBmp?.let { gBmp ->
+                drawBitmapFit(
+                    canvas,
+                    gBmp,
+                    RectF(pageWf / 2f - 85f, pageHf * 0.44f - 85f, pageWf / 2f + 85f, pageHf * 0.44f + 85f),
+                    alpha = 14
+                )
             }
-            canvas.drawPath(diagTop, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = android.graphics.Color.argb(18, 0, 144, 212)
-                style = Paint.Style.FILL
-            })
-            val diagBot = Path().apply {
-                moveTo(0f, footerTopY)
-                lineTo(0f, footerTopY - 190f)
-                lineTo(240f, footerTopY)
-                close()
-            }
-            canvas.drawPath(diagBot, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = android.graphics.Color.argb(16, 0, 76, 124)
-                style = Paint.Style.FILL
-            })
 
-            // 3. Subtle Centered Watermark: Gunnebo "G" + "GUNNEBO • STEELAGE"
-            drawGunneboGLogo(canvas, pageWf / 2f, pageHf * 0.44f, 88f, onDarkBg = false, alpha = 22)
-            val wmPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = android.graphics.Color.argb(24, 0, 76, 124)
-                textSize = 19f
-                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-                textAlign = Paint.Align.CENTER
-                letterSpacing = 0.16f
-            }
-            canvas.drawText("GUNNEBO  •  STEELAGE", pageWf / 2f, pageHf * 0.44f + 110f, wmPaint)
+            // 3. Delicate Full-Page Outer Blue Border Frame
+            canvas.drawRect(14f, 14f, pageWf - 14f, pageHf - 14f, pFrameOuter)
+            // Crisp official Gunnebo blue top stripe
+            canvas.drawRect(14f, 14f, pageWf - 14f, 19f, pSky)
 
-            // 4. Corporate Full-Page Outer Blue Border Frame
-            canvas.drawRect(14f, 14f, pageWf - 14f, pageHf - 14f, pFrame)
-            canvas.drawRect(18f, 18f, pageWf - 18f, footerTopY - 4f, pFrameInner)
-
-            // 5. Header Band
+            // 4. Clean White Header Band with Official Logos
             if (isFirstPage) {
-                val hdrBottom = 108f
-                val hdrGrad = Paint().apply {
-                    shader = LinearGradient(
-                        0f, 0f, pageWf, hdrBottom,
-                        intArrayOf(cDeepBlue, cBlue, cMidBlue),
-                        floatArrayOf(0f, 0.55f, 1f),
-                        Shader.TileMode.CLAMP
-                    )
+                // Left: Official Gunnebo "G." Logo
+                gunneboBmp?.let { gBmp ->
+                    drawBitmapFit(canvas, gBmp, RectF(margin, 32f, margin + 52f, 84f))
                 }
-                canvas.drawRect(0f, 0f, pageWf, hdrBottom, hdrGrad)
-                // Geometric accent triangle inside header
-                val hdrAccent = Path().apply {
-                    moveTo(pageWf - 185f, 0f)
-                    lineTo(pageWf, 0f)
-                    lineTo(pageWf, hdrBottom)
-                    lineTo(pageWf - 135f, hdrBottom)
-                    close()
-                }
-                canvas.drawPath(hdrAccent, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = android.graphics.Color.argb(40, 255, 255, 255)
-                })
-                // Bright cyan accent bar below header
-                canvas.drawRect(0f, hdrBottom, pageWf, hdrBottom + 4f, pSky)
 
-                // Left: Crisp Gunnebo "G" Logo
-                drawGunneboGLogo(canvas, 58f, 54f, 29f, onDarkBg = true)
-
-                // Center-left: Company Name, Tagline, Address
-                canvas.drawText(COMPANY_NAME.uppercase(Locale.US), 98f, 38f, pCompanyWhite)
-                canvas.drawText(COMPANY_TAGLINE, 98f, 52f, pTaglineWhite)
-                val addrLines = wrapPdfText(COMPANY_ADDRESS, pAddrWhite, 285f)
-                var ay = 68f
+                // Center: Company Name, Tagline, Address
+                canvas.drawText(COMPANY_NAME.uppercase(Locale.US), 90f, 46f, pCompanyDark)
+                canvas.drawText(COMPANY_TAGLINE, 90f, 59f, pTaglineBlue)
+                val addrLines = wrapPdfText(COMPANY_ADDRESS, pAddrMuted, 285f)
+                var ay = 72f
                 addrLines.take(2).forEach {
-                    canvas.drawText(it, 98f, ay, pAddrWhite)
-                    ay += 10.5f
+                    canvas.drawText(it, 90f, ay, pAddrMuted)
+                    ay += 10f
                 }
-                canvas.drawText("Mob: $SIGNATORY_PHONE   |   Email: $SIGNATORY_EMAIL", 98f, 92f, pAddrWhite)
+                canvas.drawText("Mob: $SIGNATORY_PHONE   |   Email: $SIGNATORY_EMAIL", 90f, 95f, pAddrMuted)
 
-                // Right: Steelage Heritage Badge + "GENUINE QUOTE" pill
-                val pillLeft = 442f
-                val pillRect = RectF(pillLeft, 16f, contentRight, 92f)
-                canvas.drawRoundRect(pillRect, 8f, 8f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = android.graphics.Color.argb(42, 255, 255, 255)
-                })
-                canvas.drawRoundRect(pillRect, 8f, 8f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = android.graphics.Color.argb(130, 125, 211, 252)
-                    style = Paint.Style.STROKE
-                    strokeWidth = 0.9f
-                })
-                drawSteelageShieldLogo(canvas, (pillLeft + contentRight) / 2f, 36f, 23f)
-                val steelTitle = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = android.graphics.Color.WHITE
-                    textSize = 9.2f
-                    typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-                    textAlign = Paint.Align.CENTER
-                    letterSpacing = 0.14f
+                // Subtle vertical divider before Steelage / Chubbsafes logo
+                canvas.drawLine(418f, 30f, 418f, 94f, pBorder)
+
+                // Right: Official STEELAGE + Chubbsafes ("Trusted the world over.") logo
+                steelageBmp?.let { sBmp ->
+                    drawBitmapFit(canvas, sBmp, RectF(428f, 28f, contentRight, 94f), alignRight = true)
                 }
-                canvas.drawText("STEELAGE", (pillLeft + contentRight) / 2f, 64f, steelTitle)
-                val steelSub = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = android.graphics.Color.rgb(187, 227, 250)
-                    textSize = 6.5f
-                    typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-                    textAlign = Paint.Align.CENTER
-                }
-                canvas.drawText("TRUSTED SINCE 1932", (pillLeft + contentRight) / 2f, 74.5f, steelSub)
-                canvas.drawText("✓ GENUINE QUOTE", (pillLeft + contentRight) / 2f, 85f, steelSub)
 
-                // Title Strip below Header
-                val titleRect = RectF(margin, 120f, contentRight, 146f)
-                canvas.drawRoundRect(titleRect, 5f, 5f, pIce)
-                canvas.drawRoundRect(titleRect, 5f, 5f, pBorder)
-                canvas.drawRect(margin, 120f, margin + 5f, 146f, pBlue)
-                canvas.drawText("COMMERCIAL QUOTATION / PROPOSAL", margin + 14f, 137f, pTitleBar)
-                val refRight = Paint(pBoldBlue).apply { textAlign = Paint.Align.RIGHT; textSize = 8.4f }
-                canvas.drawText("Ref: ${q.quoteRef}   |   Date: ${q.dateStr}", contentRight - 10f, 136.5f, refRight)
+                // Thin accent divider below white letterhead
+                canvas.drawLine(margin, 108f, contentRight, 108f, pAccentLine)
 
-                // Two-Column Customer & Partner Details Cards
-                val cardTop = 154f
-                val cardBottom = 228f
+                // Title Strip below Header (very soft blue-white tint)
+                val titleRect = RectF(margin, 118f, contentRight, 144f)
+                canvas.drawRoundRect(titleRect, 4f, 4f, pTint)
+                canvas.drawRoundRect(titleRect, 4f, 4f, pBorderBlue)
+                canvas.drawRect(margin, 118f, margin + 4f, 144f, pSky)
+                canvas.drawText("COMMERCIAL QUOTATION / PROPOSAL", margin + 12f, 135f, pTitleBar)
+                val refRight = Paint(pBoldBlue).apply { textAlign = Paint.Align.RIGHT; textSize = 8.2f }
+                canvas.drawText("Ref: ${q.quoteRef}   |   Date: ${q.dateStr}", contentRight - 10f, 134.5f, refRight)
+
+                // Two-Column Clean White Customer & Partner Details Cards
+                val cardTop = 152f
+                val cardBottom = 224f
                 val leftCardRight = 328f
                 val rightCardLeft = 338f
 
                 // Left Card: Customer
                 val custRect = RectF(margin, cardTop, leftCardRight, cardBottom)
-                canvas.drawRoundRect(custRect, 5f, 5f, pWhite)
-                canvas.drawRoundRect(custRect, 5f, 5f, pBorder)
-                canvas.drawRect(margin, cardTop, leftCardRight, cardTop + 17f, pBlue)
-                val hdrSmallWhite = Paint(pTableHeader).apply { textSize = 7.6f }
-                canvas.drawText("QUOTATION PREPARED FOR", margin + 8f, cardTop + 11.5f, hdrSmallWhite)
-                canvas.drawText(q.customerCompany, margin + 8f, cardTop + 31f, Paint(pBold).apply { textSize = 10f })
-                var cyInfo = cardTop + 44f
+                canvas.drawRoundRect(custRect, 4f, 4f, pWhite)
+                canvas.drawRoundRect(custRect, 4f, 4f, pBorderBlue)
+                canvas.drawRect(margin, cardTop, leftCardRight, cardTop + 16f, pTint)
+                canvas.drawLine(margin, cardTop + 16f, leftCardRight, cardTop + 16f, pBorderBlue)
+                canvas.drawText("QUOTATION PREPARED FOR", margin + 8f, cardTop + 11f, pSectionTitle)
+                canvas.drawText(q.customerCompany, margin + 8f, cardTop + 30f, Paint(pBold).apply { textSize = 9.8f })
+                var cyInfo = cardTop + 42.5f
                 if (q.customerName.isNotBlank()) {
                     canvas.drawText("Kind Attn: ${q.customerName}", margin + 8f, cyInfo, pRegular)
-                    cyInfo += 11.5f
+                    cyInfo += 11f
                 }
                 if (q.customerPhone.isNotBlank()) {
                     canvas.drawText("Contact / Location: ${q.customerPhone}", margin + 8f, cyInfo, pRegular)
-                    cyInfo += 11.5f
+                    cyInfo += 11f
                 }
                 canvas.drawText(
                     "Subject: Commercial Offer — Physical Security Solutions",
@@ -2720,12 +2504,13 @@ fun generateAndShareQuotationPdf(
                     pSmallMuted
                 )
 
-                // Right Card: Authorized Channel Partner & Quote Metadata
+                // Right Card: Authorized Channel Partner & Quote Info
                 val partnerRect = RectF(rightCardLeft, cardTop, contentRight, cardBottom)
-                canvas.drawRoundRect(partnerRect, 5f, 5f, pIceSoft)
-                canvas.drawRoundRect(partnerRect, 5f, 5f, pBorder)
-                canvas.drawRect(rightCardLeft, cardTop, contentRight, cardTop + 17f, pBlue)
-                canvas.drawText("CHANNEL PARTNER & OFFER INFO", rightCardLeft + 8f, cardTop + 11.5f, hdrSmallWhite)
+                canvas.drawRoundRect(partnerRect, 4f, 4f, pWhite)
+                canvas.drawRoundRect(partnerRect, 4f, 4f, pBorderBlue)
+                canvas.drawRect(rightCardLeft, cardTop, contentRight, cardTop + 16f, pTint)
+                canvas.drawLine(rightCardLeft, cardTop + 16f, contentRight, cardTop + 16f, pBorderBlue)
+                canvas.drawText("CHANNEL PARTNER & OFFER INFO", rightCardLeft + 8f, cardTop + 11f, pSectionTitle)
                 val dealerVal = q.dealerName.ifBlank { "Authorized Channel Partner" }
                 val metaPairs = listOf(
                     "Channel Partner:" to dealerVal.take(28),
@@ -2733,85 +2518,66 @@ fun generateAndShareQuotationPdf(
                     "Offer Validity:" to "${q.validityDays} Days from Quote Date",
                     "Currency / Tax:" to "INR (Rs.)  •  GST Applicable"
                 )
-                var my = cardTop + 30f
+                var my = cardTop + 29f
                 metaPairs.forEach { (k, v) ->
                     canvas.drawText(k, rightCardLeft + 8f, my, pSmallMuted)
-                    canvas.drawText(v, rightCardLeft + 82f, my, Paint(pBold).apply { textSize = 7.7f })
-                    my += 12f
+                    canvas.drawText(v, rightCardLeft + 82f, my, Paint(pBold).apply { textSize = 7.6f })
+                    my += 11.5f
                 }
             } else {
-                // Compact branded header for continuation pages
-                val cHdrBottom = 64f
-                val hdrGrad = Paint().apply {
-                    shader = LinearGradient(
-                        0f, 0f, pageWf, cHdrBottom,
-                        intArrayOf(cDeepBlue, cBlue, cMidBlue),
-                        floatArrayOf(0f, 0.55f, 1f),
-                        Shader.TileMode.CLAMP
-                    )
+                // Compact white branded header for continuation pages
+                gunneboBmp?.let { gBmp ->
+                    drawBitmapFit(canvas, gBmp, RectF(margin, 26f, margin + 32f, 58f))
                 }
-                canvas.drawRect(0f, 0f, pageWf, cHdrBottom, hdrGrad)
-                canvas.drawRect(0f, cHdrBottom, pageWf, cHdrBottom + 3f, pSky)
-                drawGunneboGLogo(canvas, 48f, 32f, 18f, onDarkBg = true)
-                canvas.drawText(COMPANY_NAME.uppercase(Locale.US), 76f, 29f, Paint(pCompanyWhite).apply { textSize = 11.5f })
-                canvas.drawText("Ref: ${q.quoteRef}   |   Customer: ${q.customerCompany}   |   Date: ${q.dateStr}", 76f, 44f, pAddrWhite)
-                drawSteelageShieldLogo(canvas, contentRight - 22f, 32f, 20f)
+                canvas.drawText(COMPANY_NAME.uppercase(Locale.US), margin + 40f, 38f, Paint(pCompanyDark).apply { textSize = 11f })
+                canvas.drawText("Ref: ${q.quoteRef}   |   Customer: ${q.customerCompany}   |   Date: ${q.dateStr}", margin + 40f, 52f, pAddrMuted)
+                steelageBmp?.let { sBmp ->
+                    drawBitmapFit(canvas, sBmp, RectF(contentRight - 96f, 24f, contentRight, 60f), alignRight = true)
+                }
+                canvas.drawLine(margin, 66f, contentRight, 66f, pAccentLine)
                 canvas.drawText("QUOTATION (CONTD.) — PAGE $pageNum OF $totalPages", margin, 84f, pSectionTitle)
             }
 
-            // 6. Full-Width Corporate Blue Footer Band at bottom of every page
-            canvas.drawRect(0f, footerTopY - 3f, pageWf, footerTopY, pSky)
-            val ftrGrad = Paint().apply {
-                shader = LinearGradient(
-                    0f, footerTopY, pageWf, pageHf,
-                    intArrayOf(cDeepBlue, cBlue),
-                    null,
-                    Shader.TileMode.CLAMP
-                )
+            // 5. Clean Slim Soft-Tinted Footer Band (less blue, crisp white-blue corporate finish)
+            canvas.drawRect(15f, footerTopY, pageWf - 15f, pageHf - 15f, pTint)
+            canvas.drawLine(14f, footerTopY, pageWf - 14f, footerTopY, pAccentLine)
+            gunneboBmp?.let { gBmp ->
+                drawBitmapFit(canvas, gBmp, RectF(margin, footerTopY + 7f, margin + 17f, footerTopY + 24f))
             }
-            canvas.drawRect(0f, footerTopY, pageWf, pageHf, ftrGrad)
-            drawGunneboGLogo(canvas, 42f, footerTopY + 24f, 12f, onDarkBg = true)
             canvas.drawText(
                 COMPANY_BRANDS,
-                62f,
-                footerTopY + 20f,
-                Paint(pTaglineWhite).apply { color = android.graphics.Color.WHITE; textSize = 8f }
+                margin + 24f,
+                footerTopY + 13.5f,
+                Paint(pSectionTitle).apply { textSize = 7.4f }
             )
             canvas.drawText(
                 "Thane Office: $COMPANY_ADDRESS   •   $COMPANY_WEBSITE",
-                62f,
-                footerTopY + 32f,
-                Paint(pAddrWhite).apply { textSize = 6.8f }
+                margin + 24f,
+                footerTopY + 24f,
+                Paint(pAddrMuted).apply { textSize = 6.5f }
             )
-            val pgPaint = Paint(pTaglineWhite).apply {
-                color = android.graphics.Color.WHITE
-                textSize = 8f
+            val pgPaint = Paint(pSectionTitle).apply {
+                textSize = 7.5f
                 textAlign = Paint.Align.RIGHT
             }
-            canvas.drawText("Page $pageNum of $totalPages", contentRight, footerTopY + 20f, pgPaint)
+            canvas.drawText("Page $pageNum of $totalPages", contentRight, footerTopY + 13.5f, pgPaint)
             canvas.drawText(
                 "Computer Generated Genuine Offer",
                 contentRight,
-                footerTopY + 32f,
-                Paint(pAddrWhite).apply { textSize = 6.6f; textAlign = Paint.Align.RIGHT }
+                footerTopY + 24f,
+                Paint(pAddrMuted).apply { textSize = 6.3f; textAlign = Paint.Align.RIGHT }
             )
         }
 
         fun drawTableHeader(canvas: android.graphics.Canvas, yPos: Float) {
             val h = 23f
-            val hGrad = Paint().apply {
-                shader = LinearGradient(margin, yPos, contentRight, yPos, cDeepBlue, cMidBlue, Shader.TileMode.CLAMP)
-            }
-            canvas.drawRect(margin, yPos, contentRight, yPos + h, hGrad)
-            val thL = Paint(pTableHeader).apply { textSize = 7.7f }
-            val thC = Paint(pTableHeaderCenter).apply { textSize = 7.7f }
-            val thR = Paint(pTableHeaderRight).apply { textSize = 7.7f }
-            canvas.drawText("#", colSrCenter, yPos + 14.5f, thC)
-            canvas.drawText("Item Code & Description", colDescX, yPos + 14.5f, thL)
-            canvas.drawText("Qty", colQtyCenter, yPos + 14.5f, thC)
-            canvas.drawText("Net Basic (Rs.)", colNetRight, yPos + 14.5f, thR)
-            canvas.drawText("GST (Rs.)", colGstRight, yPos + 14.5f, thR)
-            canvas.drawText("Final Amt (Rs.)", colFinalRight, yPos + 14.5f, thR)
+            canvas.drawRect(margin, yPos, contentRight, yPos + h, pDeepBlue)
+            canvas.drawText("#", colSrCenter, yPos + 14.5f, pTableHeaderCenter)
+            canvas.drawText("Item Code & Description", colDescX, yPos + 14.5f, pTableHeader)
+            canvas.drawText("Qty", colQtyCenter, yPos + 14.5f, pTableHeaderCenter)
+            canvas.drawText("Net Basic (Rs.)", colNetRight, yPos + 14.5f, pTableHeaderRight)
+            canvas.drawText("GST (Rs.)", colGstRight, yPos + 14.5f, pTableHeaderRight)
+            canvas.drawText("Final Amt (Rs.)", colFinalRight, yPos + 14.5f, pTableHeaderRight)
         }
 
         var globalIdx = 0
@@ -2833,13 +2599,10 @@ fun generateAndShareQuotationPdf(
 
                 pageRows.forEach { (line, nameLines, rowH) ->
                     if (globalIdx % 2 == 1) {
-                        canvas.drawRect(margin, y, contentRight, y + rowH, pIceSoft)
-                    } else {
-                        canvas.drawRect(margin, y, contentRight, y + rowH, Paint(pWhite).apply { alpha = 215 })
+                        canvas.drawRect(margin, y, contentRight, y + rowH, Paint(pTintAlt).apply { alpha = 195 })
                     }
-                    canvas.drawRect(margin, y, contentRight, y + rowH, pBorder)
+                    canvas.drawRect(margin, y, contentRight, y + rowH, pBorderBlue)
 
-                    // Light vertical column dividers for crisp corporate look
                     listOf(margin + 28f, 298f, 334f, 414f, 480f).forEach { vx ->
                         canvas.drawLine(vx, y, vx, y + rowH, pBorderGuide)
                     }
@@ -2863,67 +2626,62 @@ fun generateAndShareQuotationPdf(
                 }
             }
 
-            // Full-page visual fill: gracefully extend the crisp blue table grid on the last page
-            // so even a 1-item quote covers the entire A4 page cleanly and professionally.
+            // Full-page visual fill: clean faint ruled guide rows on last page so entire A4 sheet is balanced
             if (isLastPage) {
-                val targetTableBottom = 472f
+                val targetTableBottom = 474f
                 if (y < targetTableBottom && pageRows.isNotEmpty()) {
-                    // Fill remaining space with subtle ruled blue-white guide rows
                     val emptyH = 26f
                     var gy = y
                     while (gy + emptyH <= targetTableBottom) {
-                        val bandPaint = if (((gy - y) / emptyH).toInt() % 2 == 0) pWhite else pWash
-                        canvas.drawRect(margin, gy, contentRight, gy + emptyH, Paint(bandPaint).apply { alpha = 155 })
                         canvas.drawRect(margin, gy, contentRight, gy + emptyH, pBorderGuide)
                         listOf(margin + 28f, 298f, 334f, 414f, 480f).forEach { vx ->
                             canvas.drawLine(vx, gy, vx, gy + emptyH, pBorderGuide)
                         }
                         gy += emptyH
                     }
-                    // End-of-items subtle marker in the middle of the filler area if lots of room
                     if (targetTableBottom - y >= 50f) {
                         val notePaint = Paint(pSmallMuted).apply {
                             textAlign = Paint.Align.CENTER
-                            color = android.graphics.Color.argb(150, 69, 98, 125)
+                            color = android.graphics.Color.argb(150, 71, 85, 105)
                             typeface = Typeface.create(Typeface.DEFAULT, Typeface.ITALIC)
                         }
-                        canvas.drawText("— End of Quotation Items (${q.lines.size} item${if (q.lines.size == 1) "" else "s"}) —", (margin + contentRight) / 2f, y + 16f, notePaint)
+                        canvas.drawText(
+                            "— End of Quotation Items (${q.lines.size} item${if (q.lines.size == 1) "" else "s"}) —",
+                            (margin + contentRight) / 2f,
+                            y + 16f,
+                            notePaint
+                        )
                     }
                     y = gy
                 }
-                // Crisp bottom rule of table
                 if (pageRows.isNotEmpty()) {
-                    canvas.drawLine(margin, y, contentRight, y, pFrame)
+                    canvas.drawLine(margin, y, contentRight, y, pDeepBlue)
                 }
 
-                // Anchor lower executive sections right down to the footer band
-                val sumTop = kotlin.math.max(y + 12f, 486f)
+                // Anchor lower executive sections cleanly right down to the footer
+                val sumTop = kotlin.math.max(y + 12f, 488f)
                 val sumH = 74f
 
-                // Left Box: Amount in Words + Confidentiality Note
+                // Left Box: Amount in Words (clean white with soft blue header)
                 val wordsRect = RectF(margin, sumTop, 326f, sumTop + sumH)
-                canvas.drawRoundRect(wordsRect, 5f, 5f, pIceSoft)
-                canvas.drawRoundRect(wordsRect, 5f, 5f, pBorder)
-                canvas.drawRect(margin, sumTop, 326f, sumTop + 16f, pBlue)
-                canvas.drawText("FINAL AMOUNT IN WORDS (INR)", margin + 8f, sumTop + 11f, Paint(pTableHeader).apply { textSize = 7.4f })
+                canvas.drawRoundRect(wordsRect, 4f, 4f, pWhite)
+                canvas.drawRoundRect(wordsRect, 4f, 4f, pBorderBlue)
+                canvas.drawRect(margin, sumTop, 326f, sumTop + 16f, pTint)
+                canvas.drawLine(margin, sumTop + 16f, 326f, sumTop + 16f, pBorderBlue)
+                canvas.drawText("FINAL AMOUNT IN WORDS (INR)", margin + 8f, sumTop + 11f, Paint(pSectionTitle).apply { textSize = 7.3f })
                 val wordLines = wrapPdfText(amountToIndianWords(q.grandTotal), pBoldBlue, 282f)
                 var wy = sumTop + 31f
                 wordLines.take(3).forEach { wl ->
                     canvas.drawText(wl, margin + 8f, wy, Paint(pBoldBlue).apply { textSize = 8.4f })
                     wy += 11f
                 }
-                canvas.drawText(
-                    "Note: Pricing is valid for this offer only. E. & O.E.",
-                    margin + 8f,
-                    sumTop + sumH - 8f,
-                    pSmallMuted
-                )
+                canvas.drawText("Note: Pricing is valid for this offer only. E. & O.E.", margin + 8f, sumTop + sumH - 8f, pSmallMuted)
 
-                // Right Box: Quotation Totals Summary Card
+                // Right Box: Quotation Totals Summary Card (clean white + soft blue highlight row)
                 val sumLeft = 336f
                 val sumRect = RectF(sumLeft, sumTop, contentRight, sumTop + sumH)
-                canvas.drawRoundRect(sumRect, 5f, 5f, pWhite)
-                canvas.drawRoundRect(sumRect, 5f, 5f, pFrame)
+                canvas.drawRoundRect(sumRect, 4f, 4f, pWhite)
+                canvas.drawRoundRect(sumRect, 4f, 4f, pBorderBlue)
 
                 canvas.drawText("Net Total (Excl. GST):", sumLeft + 10f, sumTop + 17f, pRegular)
                 canvas.drawText(formatPlainInr(q.totalNetBasic), contentRight - 10f, sumTop + 17f, pRegularRight)
@@ -2932,19 +2690,17 @@ fun generateAndShareQuotationPdf(
                 canvas.drawText("Total GST:", sumLeft + 10f, sumTop + 38f, pRegular)
                 canvas.drawText("+ ${formatPlainInr(q.totalGst)}", contentRight - 10f, sumTop + 38f, pRegularRight)
 
-                val totalBarRect = RectF(sumLeft, sumTop + 47f, contentRight, sumTop + sumH)
-                canvas.drawRect(totalBarRect, Paint().apply {
-                    shader = LinearGradient(sumLeft, sumTop + 47f, contentRight, sumTop + sumH, cDeepBlue, cMidBlue, Shader.TileMode.CLAMP)
-                })
-                canvas.drawText("FINAL AMOUNT:", sumLeft + 10f, sumTop + 64f, pGrandWhite)
-                canvas.drawText(formatPlainInr(q.grandTotal), contentRight - 10f, sumTop + 64f, pGrandWhiteRight)
+                canvas.drawRect(sumLeft, sumTop + 47f, contentRight, sumTop + sumH, pTint)
+                canvas.drawLine(sumLeft, sumTop + 47f, contentRight, sumTop + 47f, pSky)
+                canvas.drawText("FINAL AMOUNT:", sumLeft + 10f, sumTop + 64f, Paint(pBold).apply { textSize = 9.4f; color = cDeepBlue })
+                canvas.drawText(formatPlainInr(q.grandTotal), contentRight - 10f, sumTop + 64f, Paint(pBoldRight).apply { textSize = 9.6f; color = cDeepBlue })
 
-                // Brand Trust Strip (Gunnebo & Steelage Assurance)
+                // Brand Trust Strip (soft tint, minimal blue)
                 val trustTop = sumTop + sumH + 9f
                 val trustH = 22f
                 val trustRect = RectF(margin, trustTop, contentRight, trustTop + trustH)
-                canvas.drawRoundRect(trustRect, 4f, 4f, pIce)
-                canvas.drawRoundRect(trustRect, 4f, 4f, pBorder)
+                canvas.drawRoundRect(trustRect, 4f, 4f, pTintAlt)
+                canvas.drawRoundRect(trustRect, 4f, 4f, pBorderBlue)
                 val trustText = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                     color = cDeepBlue
                     textSize = 6.8f
@@ -2958,14 +2714,15 @@ fun generateAndShareQuotationPdf(
                     trustText
                 )
 
-                // Commercial Terms & Conditions Box
+                // Commercial Terms & Conditions Box (white body + soft header)
                 val termsTop = trustTop + trustH + 9f
                 val termsH = 92f
                 val termsRect = RectF(margin, termsTop, contentRight, termsTop + termsH)
-                canvas.drawRoundRect(termsRect, 5f, 5f, pWash)
-                canvas.drawRoundRect(termsRect, 5f, 5f, pBorder)
-                canvas.drawRect(margin, termsTop, contentRight, termsTop + 16f, pBlue)
-                canvas.drawText("COMMERCIAL TERMS & CONDITIONS", margin + 8f, termsTop + 11f, Paint(pTableHeader).apply { textSize = 7.6f })
+                canvas.drawRoundRect(termsRect, 4f, 4f, pWhite)
+                canvas.drawRoundRect(termsRect, 4f, 4f, pBorderBlue)
+                canvas.drawRect(margin, termsTop, contentRight, termsTop + 16f, pTint)
+                canvas.drawLine(margin, termsTop + 16f, contentRight, termsTop + 16f, pBorderBlue)
+                canvas.drawText("COMMERCIAL TERMS & CONDITIONS", margin + 8f, termsTop + 11f, pSectionTitle)
 
                 val dealerDisplay = if (q.dealerName.isNotBlank()) q.dealerName else "our Authorized Channel Partner"
                 val termsLines = mutableListOf(
@@ -2991,30 +2748,34 @@ fun generateAndShareQuotationPdf(
                     ty += 1.2f
                 }
 
-                // Dual Signature & Customer Acceptance Row
+                // Dual Signature & Customer Acceptance Row (clean white cards with official Gunnebo G logo)
                 val sigTop = termsTop + termsH + 10f
-                val sigBottom = footerTopY - 11f
+                val sigBottom = footerTopY - 10f
                 val sigLeftRight = 352f
                 val sigRightLeft = 362f
 
-                // Left: Authorized Signatory Card with Gunnebo "G" verification seal
+                // Left: Authorized Signatory
                 val sigRect = RectF(margin, sigTop, sigLeftRight, sigBottom)
-                canvas.drawRoundRect(sigRect, 5f, 5f, pWhite)
-                canvas.drawRoundRect(sigRect, 5f, 5f, pBorder)
-                canvas.drawRect(margin, sigTop, sigLeftRight, sigTop + 15f, pIce)
-                canvas.drawText("FOR ${COMPANY_NAME.uppercase(Locale.US)}", margin + 8f, sigTop + 10.5f, Paint(pSectionTitle).apply { textSize = 7.2f })
-                drawGunneboGLogo(canvas, sigLeftRight - 32f, sigTop + 42f, 18f, onDarkBg = false, alpha = 225)
+                canvas.drawRoundRect(sigRect, 4f, 4f, pWhite)
+                canvas.drawRoundRect(sigRect, 4f, 4f, pBorderBlue)
+                canvas.drawRect(margin, sigTop, sigLeftRight, sigTop + 15f, pTint)
+                canvas.drawLine(margin, sigTop + 15f, sigLeftRight, sigTop + 15f, pBorderBlue)
+                canvas.drawText("FOR ${COMPANY_NAME.uppercase(Locale.US)}", margin + 8f, sigTop + 10.5f, Paint(pSectionTitle).apply { textSize = 7.1f })
+                gunneboBmp?.let { gBmp ->
+                    drawBitmapFit(canvas, gBmp, RectF(sigLeftRight - 46f, sigTop + 24f, sigLeftRight - 10f, sigTop + 60f))
+                }
                 canvas.drawText(SIGNATORY_NAME, margin + 8f, sigTop + 31f, Paint(pBold).apply { textSize = 9.5f })
                 canvas.drawText(SIGNATORY_ROLE, margin + 8f, sigTop + 42f, Paint(pRegular).apply { textSize = 7.8f })
-                canvas.drawText("Mob: $SIGNATORY_PHONE  |  $SIGNATORY_EMAIL", margin + 8f, sigTop + 53f, Paint(pSmallMuted).apply { textSize = 7.2f })
+                canvas.drawText("Mob: $SIGNATORY_PHONE  |  $SIGNATORY_EMAIL", margin + 8f, sigTop + 53f, Paint(pSmallMuted).apply { textSize = 7.1f })
                 canvas.drawText("Authorized Signatory", margin + 8f, sigBottom - 7f, Paint(pBoldBlue).apply { textSize = 7.3f })
 
-                // Right: Customer Acceptance Card
+                // Right: Customer Acceptance
                 val accRect = RectF(sigRightLeft, sigTop, contentRight, sigBottom)
-                canvas.drawRoundRect(accRect, 5f, 5f, pIceSoft)
-                canvas.drawRoundRect(accRect, 5f, 5f, pBorder)
-                canvas.drawRect(sigRightLeft, sigTop, contentRight, sigTop + 15f, pIce)
-                canvas.drawText("CUSTOMER ACCEPTANCE", sigRightLeft + 8f, sigTop + 10.5f, Paint(pSectionTitle).apply { textSize = 7.2f })
+                canvas.drawRoundRect(accRect, 4f, 4f, pWhite)
+                canvas.drawRoundRect(accRect, 4f, 4f, pBorderBlue)
+                canvas.drawRect(sigRightLeft, sigTop, contentRight, sigTop + 15f, pTint)
+                canvas.drawLine(sigRightLeft, sigTop + 15f, contentRight, sigTop + 15f, pBorderBlue)
+                canvas.drawText("CUSTOMER ACCEPTANCE", sigRightLeft + 8f, sigTop + 10.5f, Paint(pSectionTitle).apply { textSize = 7.1f })
                 canvas.drawLine(sigRightLeft + 10f, sigBottom - 20f, contentRight - 10f, sigBottom - 20f, pBorder)
                 canvas.drawText("Authorized Sign, Stamp & Date", sigRightLeft + 10f, sigBottom - 9f, Paint(pSmallMuted).apply { textSize = 7.0f })
             }
@@ -3056,8 +2817,12 @@ fun generateAndShareQuotationPdf(
         }
     } catch (e: Exception) {
         Toast.makeText(context, "Error creating PDF: ${e.message}", Toast.LENGTH_LONG).show()
+    } finally {
+        gunneboBmp?.recycle()
+        steelageBmp?.recycle()
     }
 }
+
 
 // ==========================================
 // 4. PRICE LIST + MANUAL ADD PRODUCT SCREEN

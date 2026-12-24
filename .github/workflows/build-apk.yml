@@ -96,11 +96,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="v2.0.${{ github.run_number }}"
+          TAG="v2.1.${{ github.run_number }}"
           APK_PATH="${{ steps.build_release.outputs.apk_path || steps.build_debug.outputs.apk_path }}"
           gh release create "$TAG" "$APK_PATH" \
             --title "Gunnebo QuoteCalc $TAG" \
-            --notes "Direct APK download for Gunnebo & Steelage QuoteCalc (Blue & White theme, animated UI, full-page A4 PDF quotation with G & Steelage logos)."
+            --notes "Direct APK download for Gunnebo QuoteCalc (official Gunnebo G. & Steelage/Chubbsafes logos, clean white-first UI with subtle blue accents, smooth animations, and full-page A4 white & blue quotation PDF)."
 
       - name: Clean up temporary keystore
         if: always()
