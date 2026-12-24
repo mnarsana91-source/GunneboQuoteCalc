@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Corporate Gunnebo Deep Blue Rounded Square -->
+    <path
+        android:fillColor="#004C7C"
+        android:pathData="M10,0h28a10,10 0,0 1,10 10v28a10,10 0,0 1,-10 10h-28a10,10 0,0 1,-10,-10v-28a10,10 0,0 1,10,-10z" />
+    <!-- Subtle Diagonal Bright Blue Facet for Depth -->
+    <path
+        android:fillColor="#0068A5"
+        android:pathData="M0,34 L48,14 L48,38 A10,10 0,0 1,38 48 L10,48 A10,10 0,0 1,0 38 Z" />
+    <!-- Outer Precision Ring Accent (Cyan Blue) -->
+    <path
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="1.4"
+        android:strokeAlpha="0.85"
+        android:fillColor="#00000000"
+        android:pathData="M24,5 A19,19 0,1 1,5 24 A19,19 0,0 1,24 5" />
+    <!-- Bold Geometric Gunnebo "G" Emblem -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4.8"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M31.9,16.1 A11.2,11.2 0,1 0,35.2 24.4 L24.5,24.4" />
+    <!-- Iconic Gunnebo Security Accent Dot -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M34.2,14.5m-2.3,0a2.3,2.3 0,1 1,4.6 0a2.3,2.3 0,1 1,-4.6 0" />
+</vector>
