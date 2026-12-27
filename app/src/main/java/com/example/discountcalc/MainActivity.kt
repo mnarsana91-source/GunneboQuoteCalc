@@ -867,7 +867,7 @@ fun DiscountScreen(
         dropdownExpanded = false
         val chosenAmount = if (useMrp) item.mrp else item.basic
         update('O', f2(chosenAmount))
-        gstPercent = if (useMrp) "" else f2(item.gstPercent)
+        gstPercent = f2(item.gstPercent)
     }
 
     LaunchedEffect(externalProduct, externalUseMrp) {
@@ -883,8 +883,17 @@ fun DiscountScreen(
 
     val netVal = texts['F']?.toDoubleOrNull()
     val gstRate = gstPercent.toDoubleOrNull() ?: 0.0
-    val gstAmt = if (netVal != null && gstPercent.isNotEmpty()) netVal * gstRate / 100.0 else 0.0
-    val grandTotal = if (netVal != null) netVal + gstAmt else null
+    val hasGst = gstPercent.isNotEmpty() && gstRate > 0.0
+    // When useMrpPrice is true, netVal ALREADY includes GST -> extract tax breakup instead of adding GST twice.
+    val taxableAmt = if (netVal != null) {
+        if (useMrpPrice && hasGst) netVal / (1.0 + gstRate / 100.0) else netVal
+    } else null
+    val gstAmt = if (netVal != null && hasGst) {
+        if (useMrpPrice) netVal - (taxableAmt ?: netVal) else netVal * gstRate / 100.0
+    } else 0.0
+    val grandTotal = if (netVal != null) {
+        if (useMrpPrice) netVal else netVal + gstAmt
+    } else null
     val hasValidResult = keys.all { texts[it]!!.isNotEmpty() } && msg.isEmpty() && grandTotal != null
 
     Column(
@@ -1076,8 +1085,9 @@ fun DiscountScreen(
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
-                            if (gstPercent.isNotEmpty() && gstRate > 0) "Final Payable (Incl. ${f2(gstRate)}% GST)"
-                            else if (useMrpPrice && selectedProduct != null) "Final Payable (MRP Inclusive)"
+                            if (useMrpPrice && hasGst) "Final Payable (MRP Incl. ${f2(gstRate)}% GST)"
+                            else if (useMrpPrice) "Final Payable (MRP Inclusive)"
+                            else if (hasGst) "Final Payable (Incl. ${f2(gstRate)}% GST)"
                             else "Final Payable",
                             color = sub,
                             fontSize = 13.sp,
@@ -1096,14 +1106,21 @@ fun DiscountScreen(
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = 14.sp
                             )
-                            if (gstPercent.isNotEmpty() && gstRate > 0) {
+                            if (hasGst) {
                                 Text(
-                                    "GST: +${f2(gstAmt)}",
+                                    if (useMrpPrice) "Incl. GST: ${f2(gstAmt)}" else "GST: +${f2(gstAmt)}",
                                     color = MaterialTheme.colorScheme.onSurface,
                                     fontWeight = FontWeight.SemiBold,
                                     fontSize = 14.sp
                                 )
                             }
+                        }
+                        if (useMrpPrice && hasGst && taxableAmt != null) {
+                            Text(
+                                "Excl. GST (Basic): ${formatInr(taxableAmt)}  •  GST already included",
+                                color = sub,
+                                fontSize = 12.sp
+                            )
                         }
                     }
                 }
@@ -1134,6 +1151,13 @@ fun DiscountScreen(
         HorizontalDivider(Modifier.padding(vertical = 4.dp))
 
         Text("GST Details", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+        if (useMrpPrice) {
+            Text(
+                "Inclusive mode active — GST is already included in the price, so tapping a slab shows the tax breakup without adding GST again.",
+                color = GunneboDeepBlue,
+                fontSize = 12.sp
+            )
+        }
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -1149,14 +1173,14 @@ fun DiscountScreen(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
             )
             OutlinedTextField(
-                value = if (netVal != null && gstPercent.isNotEmpty()) f2(gstAmt) else "",
+                value = if (netVal != null && hasGst) f2(gstAmt) else "",
                 onValueChange = {},
                 readOnly = true,
-                label = { Text("GST Amount") },
+                label = { Text(if (useMrpPrice) "GST Included" else "GST Amount (+)") },
                 singleLine = true,
                 modifier = Modifier.weight(1f),
                 colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedBorderColor = if (gstPercent.isNotEmpty() && netVal != null)
+                    unfocusedBorderColor = if (hasGst && netVal != null)
                         MaterialTheme.colorScheme.secondary
                     else
                         MaterialTheme.colorScheme.outline
@@ -1185,6 +1209,7 @@ fun DiscountScreen(
                 texts = keys.associateWith { "" }
                 anchors = emptyList()
                 gstPercent = ""
+                useMrpPrice = false
                 searchQuery = ""
                 selectedProduct = null
                 dropdownExpanded = false
@@ -2242,6 +2267,23 @@ private fun wrapPdfText(text: String, paint: Paint, maxWidth: Float): List<Strin
     return lines
 }
 
+private fun decodePdfLogo(context: Context, resId: Int, blendWhiteFraction: Float = 0f): Bitmap? {
+    val opts = BitmapFactory.Options().apply {
+        inScaled = false
+        inPreferredConfig = Bitmap.Config.ARGB_8888
+    }
+    val raw = BitmapFactory.decodeResource(context.resources, resId, opts) ?: return null
+    val out = Bitmap.createBitmap(raw.width, raw.height, Bitmap.Config.ARGB_8888)
+    val c = android.graphics.Canvas(out)
+    c.drawColor(android.graphics.Color.WHITE)
+    val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
+        alpha = ((1f - blendWhiteFraction.coerceIn(0f, 1f)) * 255f).toInt()
+    }
+    c.drawBitmap(raw, 0f, 0f, p)
+    if (raw !== out) raw.recycle()
+    return out
+}
+
 private fun drawBitmapFit(
     canvas: android.graphics.Canvas,
     bmp: Bitmap,
@@ -2270,10 +2312,12 @@ fun generateAndShareQuotationPdf(
     previewOnly: Boolean = false
 ) {
     var gunneboBmp: Bitmap? = null
+    var gunneboWmBmp: Bitmap? = null
     var steelageBmp: Bitmap? = null
     try {
-        gunneboBmp = BitmapFactory.decodeResource(context.resources, R.drawable.gunnebo_g_logo)
-        steelageBmp = BitmapFactory.decodeResource(context.resources, R.drawable.steelage_chubb_logo)
+        gunneboBmp = decodePdfLogo(context, R.drawable.gunnebo_g_logo, blendWhiteFraction = 0f)
+        gunneboWmBmp = decodePdfLogo(context, R.drawable.gunnebo_g_logo, blendWhiteFraction = 0.92f)
+        steelageBmp = decodePdfLogo(context, R.drawable.steelage_chubb_logo, blendWhiteFraction = 0f)
 
         val pdf = PdfDocument()
         // A4 size at 72 DPI: 595 x 842 pts
@@ -2421,13 +2465,12 @@ fun generateAndShareQuotationPdf(
             }
             canvas.drawRect(0f, 0f, pageWf, 120f, subtleTop)
 
-            // 2. Subtle Centered Official Gunnebo "G." Watermark (very soft ~5% alpha)
-            gunneboBmp?.let { gBmp ->
+            // 2. Subtle Centered Official Gunnebo "G." Watermark (pre-blended opaque bitmap for all PDF viewers)
+            gunneboWmBmp?.let { wmBmp ->
                 drawBitmapFit(
                     canvas,
-                    gBmp,
-                    RectF(pageWf / 2f - 85f, pageHf * 0.44f - 85f, pageWf / 2f + 85f, pageHf * 0.44f + 85f),
-                    alpha = 14
+                    wmBmp,
+                    RectF(pageWf / 2f - 88f, pageHf * 0.44f - 88f, pageWf / 2f + 88f, pageHf * 0.44f + 88f)
                 )
             }
 
@@ -2784,7 +2827,8 @@ fun generateAndShareQuotationPdf(
         }
 
         val safeRef = q.quoteRef.replace("/", "_")
-        val outFile = File(context.cacheDir, "${safeRef}.pdf")
+        val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+        val outFile = File(context.cacheDir, "${safeRef}_${stamp}.pdf")
         FileOutputStream(outFile).use { pdf.writeTo(it) }
         pdf.close()
 
@@ -2819,6 +2863,7 @@ fun generateAndShareQuotationPdf(
         Toast.makeText(context, "Error creating PDF: ${e.message}", Toast.LENGTH_LONG).show()
     } finally {
         gunneboBmp?.recycle()
+        gunneboWmBmp?.recycle()
         steelageBmp?.recycle()
     }
 }
